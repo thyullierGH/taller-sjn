@@ -1,0 +1,81 @@
+@use "variables" as *;
+
+.gt .cal {
+  @include mq($bp-cal) { padding: 12px 8px; }
+
+  h2 { font-size: 19px; letter-spacing: -0.02em; }
+
+  .cal-top {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;
+    @include mq($bp-cal) {
+      flex-direction: column; align-items: stretch; padding: 0 4px;
+      .nav { justify-content: space-between; button { flex: 1; } }
+    }
+  }
+
+  .nav {
+    display: flex; background: $bg; border-radius: 10px; overflow: hidden;
+    button { padding: 10px 16px; font-weight: 600; &:hover { background: #e6e9f8; } }
+  }
+
+  /* En pantallas chicas: 6 columnas (el domingo está cerrado, se oculta) */
+  .grid {
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px;
+    @include mq($bp-cal) {
+      grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px;
+      .dow:nth-child(7), .day.closed { display: none; }
+    }
+  }
+
+  .dow {
+    text-align: center; font-weight: 600; font-size: 13px; padding: 10px 0; letter-spacing: 0.04em;
+    &.sab, &.hoy { color: $orange-dark; }
+    @include mq($bp-cal) { font-size: 12px; letter-spacing: 0; padding: 6px 0; }
+  }
+
+  .day {
+    min-height: 96px; background: $bg; border-radius: 8px; padding: 6px; text-align: left;
+    display: flex; flex-direction: column; gap: 4px; border: 2px solid transparent;
+    transition: border-color 0.15s;
+
+    &:hover { border-color: #c9d0ee; }
+    &.out { opacity: 0.5; }
+    &.closed { background: $bg-soft; }
+    &.sel { border-color: $navy; }
+    &.today .n-hoy {
+      background: $navy; color: #fff; border-radius: 50%; width: 22px; height: 22px;
+      display: inline-grid; place-items: center;
+    }
+
+    @include mq($bp-cal) {
+      min-height: 88px; padding: 5px 4px;
+      .day-n { font-size: 13px; em { display: none; } }
+      .chip { text-align: center; padding: 4px 2px; font-size: 11px; }
+      .chip-modelo, .foot { display: none; }
+      .more { font-size: 10.5px; text-align: center; }
+    }
+  }
+
+  .day-n {
+    display: flex; justify-content: space-between; align-items: center; font: 600 12px $mono;
+    em { font-style: normal; color: $orange-dark; font-size: 11px; }
+  }
+
+  .chips { display: flex; flex-direction: column; gap: 3px; margin-top: auto; }
+
+  .chip {
+    background: $navy; color: #fff; border-radius: 4px; padding: 4px 6px; font-size: 11px; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    &.orange { background: $orange; }
+    &.done { opacity: 0.55; }
+  }
+
+  .more, .foot { font-size: 10.5px; color: #8a93ad; font-style: italic; text-align: right; }
+  .foot.full { color: #b3402f; font-style: normal; font-weight: 600; }
+
+  .legend {
+    display: flex; gap: 18px; align-items: center; font-size: 13px; margin-top: 16px; flex-wrap: wrap;
+    span { display: flex; align-items: center; gap: 6px; }
+    .right { margin-left: auto; font-size: 12px; color: $muted; @include mq($bp-cal) { margin-left: 0; } }
+  }
+}

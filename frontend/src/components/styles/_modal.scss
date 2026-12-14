@@ -1,0 +1,51 @@
+@use "variables" as *;
+
+.gt {
+  .overlay {
+    position: fixed; inset: 0; background: rgba($navy, 0.45); display: grid; place-items: center;
+    padding: 16px; z-index: 20;
+  }
+
+  .modal {
+    background: #fff; border-radius: 16px; padding: 24px; width: min(520px, 100%); max-height: 90vh;
+    overflow: auto; display: flex; flex-direction: column; gap: 14px;
+    &.wide { width: min(760px, 100%); }
+    h2 { font-size: 20px; }
+
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 600; flex: 1; }
+    textarea { resize: vertical; min-height: 70px; }
+    input, select, textarea {
+      font: inherit; font-weight: 400; padding: 10px 12px; border: 1px solid #cfd5ea; border-radius: 8px; background: #fff;
+      &:focus { outline: 2px solid $navy; outline-offset: 1px; }
+    }
+
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .modal-close {
+      flex-shrink: 0; width: 32px; height: 32px; border-radius: 8px; font-size: 24px; line-height: 1; color: $muted;
+      &:hover { background: $bg; color: $navy; }
+    }
+
+    .campo { display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 600; }
+    .tipos {
+      display: flex; gap: 8px;
+      button {
+        flex: 1; padding: 10px 12px; border: 1px solid #cfd5ea; border-radius: 8px; background: #fff; font-weight: 600;
+        &:hover { background: $bg; }
+        &[aria-pressed="true"] { background: $navy; color: #fff; border-color: $navy; }
+      }
+    }
+
+    .f2 { display: flex; gap: 12px; @include mq($bp-mobile) { flex-direction: column; } }
+    .err { color: #b3402f; font-size: 13px; margin: 0; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  }
+
+  .hist {
+    display: flex; flex-direction: column;
+    .hist-row {
+      display: grid; grid-template-columns: 130px 1.2fr 1.4fr 1fr; gap: 10px; padding: 10px 0;
+      border-bottom: 1px solid $line; font-size: 13px;
+      @include mq($bp-mobile) { grid-template-columns: 1fr 1fr; }
+    }
+  }
+}

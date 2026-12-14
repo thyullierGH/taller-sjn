@@ -1,0 +1,47 @@
+@use "variables" as *;
+
+.gt .side {
+  h2 { font-size: 19px; letter-spacing: -0.02em; }
+
+  .side-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+
+  .daynav {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: $bg; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px;
+    button { font-weight: 500; &:hover { text-decoration: underline; } }
+    .mono { font-weight: 700; }
+  }
+
+  .list { display: flex; flex-direction: column; gap: 12px; }
+  .cupos { text-align: center; }
+
+  .empty {
+    background: $bg; border-radius: 10px; padding: 28px 16px; text-align: center; color: $muted; font-size: 14px;
+  }
+
+  .turno {
+    background: $bg; border: 1px solid $line; border-radius: 12px; padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .hora { font-size: 16px; }
+    h3 { font-size: 17px; font-weight: 600; }
+
+    .estado {
+      background: $chip-bg; border-radius: 99px; font-size: 11px; padding: 3px 10px; margin: 0 auto 0 6px;
+      &.ok { background: #cdeedd; color: #0b6b46; }
+    }
+    .del { color: $red; font-size: 13px; &:hover { text-decoration: underline; } }
+    .edit { font-size: 13px; &:hover { text-decoration: underline; } }
+    .patente { background: $chip-bg; border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
+
+    .trabajo {
+      background: #fff; border-radius: 8px; padding: 10px 12px;
+      small { color: $muted; font-size: 11px; letter-spacing: 0.03em; }
+      p { margin: 2px 0 0; font-size: 15px; }
+    }
+
+    .cli { font-size: 13px; }
+    .tel { background: #dcf1ee; border-radius: 5px; padding: 3px 8px; font-size: 12px; }
+  }
+}

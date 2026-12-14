@@ -1,0 +1,91 @@
+@use "variables" as *;
+
+.gt {
+  font-family: $font;
+  color: $navy;
+  background: #fff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  *, *::before, *::after { box-sizing: border-box; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  button:focus-visible { outline: 2px solid $orange; outline-offset: 2px; }
+  .mono { font-family: $mono; }
+  .muted { color: $muted; font-size: 13px; margin: 2px 0 0; }
+  h1, h2, h3 { margin: 0; }
+
+  /* Puntos de color */
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%; background: $orange; display: inline-block;
+    &.or { background: $orange; }
+    &.navy { background: $navy; }
+    &.ok { background: #4fd1a5; }
+  }
+
+  /* Botones */
+  .btn {
+    border-radius: 10px; padding: 12px 18px; font-weight: 600; font-size: 14px; transition: filter 0.15s;
+    &:hover { filter: brightness(1.12); }
+    &:disabled { opacity: 0.4; cursor: not-allowed; }
+    &.dark { background: $navy; color: #fff; }
+    &.ghost { background: #e6e9f8; }
+    &.logout { background: #fff; color: $muted; border: 1px solid $line; }
+    &.green { background: $green; color: #fff; width: 100%; }
+    &.sm { padding: 10px 14px; font-size: 13px; line-height: 1.2; max-width: 110px; }
+  }
+
+  .card {
+    background: #fff; border: 1px solid $line; border-radius: 14px; padding: 16px;
+    box-shadow: 0 1px 3px rgba($navy, 0.05);
+  }
+
+  /* Encabezado */
+  .gt-head {
+    background: $bg; padding: 28px 32px 20px; border-bottom: 1px solid $line;
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap;
+    h1 { margin: 6px 0 4px; font-size: 30px; letter-spacing: -0.03em; }
+    @include mq($bp-tablet) { padding-left: 16px; padding-right: 16px; }
+  }
+  .gt-eyebrow {
+    font: 600 12px $mono; color: #9a5a12; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .gt-sub { margin: 0; font-size: 14px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .gt-pill {
+    background: #e6e9f8; border-radius: 99px; padding: 3px 10px; font-size: 13px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .gt-actions {
+    display: flex; gap: 10px;
+    @include mq($bp-mobile) { width: 100%; .btn { flex: 1; } }
+  }
+
+  /* Layout principal */
+  .gt-main {
+    flex: 1; display: grid; gap: 20px; padding: 24px 32px; align-items: start;
+    grid-template-columns: minmax(0, 1.9fr) minmax(320px, 1fr);
+    @include mq($bp-tablet) { grid-template-columns: 1fr; padding: 16px; }
+    @include mq($bp-cal) { padding: 10px 8px; gap: 12px; }
+  }
+
+  /* Pie */
+  .gt-foot {
+    background: $bg; padding: 16px 32px; color: $muted; font-size: 13px;
+    display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    @include mq($bp-tablet) { padding-left: 16px; padding-right: 16px; }
+  }
+}
+
+.gt .aviso {
+  margin: 12px 32px 0; padding: 10px 14px; border-radius: 8px; font-size: 14px;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  background: #e6f4ee; color: #0b6b46;
+  &.error { background: #fdecea; color: #b3402f; }
+  a { color: inherit; font-weight: 700; }
+  button { font-size: 20px; line-height: 1; padding: 0 4px; }
+  @include mq($bp-cal) { margin: 8px; }
+}
+
+.fecha_daynav{
+  @include mq($bp-mobile) { font-size: 11px; }
+}

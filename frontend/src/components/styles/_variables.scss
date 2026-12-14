@@ -1,0 +1,21 @@
+$navy: #0f2742;
+$bg: #f3f4fc;
+$bg-soft: #f8f8fd;
+$line: #e3e6f3;
+$chip-bg: #dcdfef;
+$orange: #f28c28;
+$orange-dark: #b9720f;
+$green: #0f9d6a;
+$red: #c0392b;
+$muted: #5c6783;
+
+$font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+$mono: ui-monospace, "JetBrains Mono", Menlo, monospace;
+
+$bp-tablet: 980px;
+$bp-mobile: 640px;
+$bp-cal: 760px; // desde acá el calendario pasa a 6 columnas (sin domingo)
+
+@mixin mq($max) {
+  @media (max-width: $max) { @content; }
+}
