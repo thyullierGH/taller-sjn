@@ -42,3 +42,7 @@ CREATE TABLE IF NOT EXISTS sesiones_gestion (
 );
 CREATE INDEX IF NOT EXISTS idx_sesiones_gestion_vence ON sesiones_gestion(vence_en);
 COMMIT;
+ALTER TABLE turnos ADD COLUMN IF NOT EXISTS duracion_minutos integer NOT NULL DEFAULT 60
+  CHECK (duracion_minutos BETWEEN 5 AND 1440);
+ALTER TABLE turnos ADD COLUMN IF NOT EXISTS google_sincronizado boolean;
+ALTER TABLE turnos ADD COLUMN IF NOT EXISTS google_intento timestamptz;

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, urlPdf } from "../services/api";
 import { descargarFichaPdf } from "../services/pdfFicha";
 import { estadoLegible, fechaCorta, pesos } from "./utils/formato";
+import { enlaceWhatsApp } from "./utils/whatsapp";
 
 export default function Historial({ onClose, demo }) {
   const [lista, setLista] = useState(null);
@@ -81,6 +82,7 @@ export default function Historial({ onClose, demo }) {
 
 function DetalleFicha({ ficha: f, onVolver, demo, onEnviar, onEliminar, eliminando }) {
   const pdf = urlPdf(f.turno_id);
+  const avisoRetiro = enlaceWhatsApp(f.telefono, `Hola ${f.nombre}, tu vehículo ${f.auto} está listo para retirar en SJN Refrigeración. Te adjunto la ficha del trabajo.`);
   const proximo = [f.proximo_service_fecha && fechaCorta(f.proximo_service_fecha), f.proximo_service_km != null && `${f.proximo_service_km} km`]
     .filter(Boolean).join(" — ") || "Sin indicar";
 
@@ -128,8 +130,10 @@ function DetalleFicha({ ficha: f, onVolver, demo, onEnviar, onEliminar, eliminan
           <button type="button" className="btn ghost" onClick={onEnviar}>Enviar PDF al número de prueba</button>
         )}
         {pdf ? <a className="btn ghost" href={pdf}>Descargar PDF</a> : <button type="button" className="btn ghost" onClick={() => descargarFichaPdf(f)}>Descargar PDF</button>}
+        {avisoRetiro && <a className="btn ghost" href={avisoRetiro} target="_blank" rel="noopener noreferrer">Abrir WhatsApp del cliente</a>}
         <button type="button" className="btn ghost" onClick={onVolver}>Volver al historial</button>
       </div>
+      {avisoRetiro && <p className="muted">Para enviar la ficha desde tu WhatsApp, descargá el PDF y adjuntalo en el chat del cliente.</p>}
     </div>
   );
 }

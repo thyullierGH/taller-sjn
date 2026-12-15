@@ -32,6 +32,7 @@ function instalar(router) {
     } else if (req.method==='PUT' || req.method==='POST') {
       valido=Object.entries({nombre:80,apellido:80,auto:120,servicio:Infinity,telefono:25}).every(([k,max]) =>
         typeof b[k]==='string' && b[k].trim().length>0 && b[k].length<=max)
+        && (b.duracion_minutos === undefined || (Number.isInteger(b.duracion_minutos) && b.duracion_minutos >= 5 && b.duracion_minutos <= 1440))
         && telefono(b.telefono) && fechaValida(b.fecha) && typeof b.hora==='string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(b.hora);
     }
     if (!valido) return res.status(400).json({error:'Revisá los datos enviados'});

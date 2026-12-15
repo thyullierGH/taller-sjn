@@ -6,9 +6,11 @@ import FormTurno from "./FormTurno";
 import Historial from "./Historial";
 import ModalEntrega from "./ModalEntrega";
 import ConfigurarWhatsApp from "./ConfigurarWhatsApp";
+import EnviarFicha from "./EnviarFicha";
 import { api, urlPdf } from "../services/api";
 import { descargarFichaPdf } from "../services/pdfFicha";
 import { HOY, addDays, fromKey, toKey } from "./utils/fechas";
+import { enlaceRecordatorio } from "./utils/whatsapp";
 
 export default function GestionTurnos({ usuario, onLogout }) {
   const [seleccionado, setSeleccionado] = useState(HOY);
@@ -37,6 +39,12 @@ export default function GestionTurnos({ usuario, onLogout }) {
   }, []);
 
   useEffect(() => { cargar(seleccionado); }, [seleccionado, cargar]);
+  const googlePendiente = turnos.some((turno) => turno.google_sincronizado === false);
+  useEffect(() => {
+    if (!googlePendiente) return;
+    const timer = setInterval(() => cargar(seleccionado), 30000);
+    return () => clearInterval(timer);
+  }, [googlePendiente, seleccionado, cargar]);
   const pdfId = aviso?.pdfId;
   useEffect(() => {
     if (!pdfId || !urlPdf(pdfId)) return;
@@ -70,12 +78,24 @@ export default function GestionTurnos({ usuario, onLogout }) {
     return () => { activo = false; clearTimeout(espera); };
   }, [pdfId, modo]);
   useEffect(() => {
-    api("modo").then((config) => {
+    let vigente = true;
+    async function iniciarAgenda() {
+      const config = await api("modo");
+      if (!vigente) return;
       setModo(config);
       if (config.demo && new URLSearchParams(location.search).has("whatsapp")) {
         setModal({ tipo: "whatsapp" });
+        return;
       }
-    }).catch(() => {});
+      const fecha = toKey(addDays(fromKey(HOY), 1));
+      const lista = await api(`turnos/dia/${fecha}`);
+      const pendientes = lista.filter(turno => !turno.recordatorio_enviado);
+      if (vigente && pendientes.length) {
+        setModal(actual => actual ?? { tipo: "recordatorios", fecha, turnos: pendientes });
+      }
+    }
+    void iniciarAgenda().catch(() => {});
+    return () => { vigente = false; };
   }, []);
 
   /* ── Navegación ── */
@@ -97,7 +117,8 @@ export default function GestionTurnos({ usuario, onLogout }) {
       const datos = await api(`turnos/${id}/entrega`);
       const whatsapp = modo?.demo ? await api("whatsapp-prueba").catch(() => null) : null;
       const destino = modo?.demo ? whatsapp?.destino || modo.destinatarioPrueba : datos.turno.telefono;
-      setModal({ tipo: "entrega", datos, destino, demo: modo?.demo });
+      setModal({ tipo: "entrega", datos, destino, demo: modo?.demo,
+        automatico: modo?.demo ? whatsapp?.activo : modo?.whatsappActivo });
     } catch (e) { falla(e); }
   };
   const cancelar = async (id) => {
@@ -115,12 +136,13 @@ export default function GestionTurnos({ usuario, onLogout }) {
     setAviso({ texto: "Turno guardado." });
     irA(datos.fecha);
   };
-  const entregar = async (id, ficha) => {
-    await api(`turnos/${id}/entregar`, "POST", ficha);
-    setModal(null);
-    setAviso({ texto: "Ficha archivada. PDF en cola de WhatsApp.", pdfId: id });
+  const entregar = async (turno, ficha, automatico) => {
+    await api(`turnos/${turno.id}/entregar`, "POST", ficha);
+    const mostrarEnvioManual = !automatico && Boolean(urlPdf(turno.id));
+    setModal(mostrarEnvioManual ? { tipo: "enviar-ficha", turno } : null);
+    setAviso({ texto: automatico ? "Ficha archivada. PDF en cola de WhatsApp." : "Ficha archivada.", pdfId: automatico ? turno.id : null });
     cargar(seleccionado);
-    if (!urlPdf(id)) descargarFichaPdf(await api(`fichas/turno/${id}`));
+    if (!urlPdf(turno.id)) descargarFichaPdf(await api(`fichas/turno/${turno.id}`));
   };
 
   return (
@@ -156,10 +178,34 @@ export default function GestionTurnos({ usuario, onLogout }) {
         <FormTurno turno={modal.turno} fechaInicial={seleccionado} onClose={() => setModal(null)} onSave={guardarTurno} />
       )}
       {modal?.tipo === "entrega" && (
-        <ModalEntrega datos={modal.datos} destino={modal.destino} demo={modal.demo} onClose={() => setModal(null)} onGuardar={(ficha) => entregar(modal.datos.turno.id, ficha)} />
+        <ModalEntrega datos={modal.datos} destino={modal.destino} demo={modal.demo} onClose={() => setModal(null)} onGuardar={(ficha) => entregar(modal.datos.turno, ficha, modal.automatico)} />
       )}
+      {modal?.tipo === "enviar-ficha" && <EnviarFicha turno={modal.turno} onClose={() => setModal(null)} />}
       {modal?.tipo === "historial" && <Historial demo={modo?.demo} onClose={() => setModal(null)} />}
       {modal?.tipo === "whatsapp" && <ConfigurarWhatsApp onClose={() => setModal(null)} />}
+      {modal?.tipo === "recordatorios" && (
+        <div className="overlay">
+          <section className="modal wide" role="dialog" aria-modal="true" aria-labelledby="titulo-recordatorios">
+            <div className="modal-head">
+              <h2 id="titulo-recordatorios">Recordatorios para mañana</h2>
+              <button type="button" className="modal-close" aria-label="Cerrar" onClick={() => setModal(null)}>×</button>
+            </div>
+            <p>Turnos del {modal.fecha.split("-").reverse().join("/")} sin confirmación de un recordatorio automático.</p>
+            {modal.turnos.map(turno => {
+              const enlace = enlaceRecordatorio(turno);
+              return <div className="fila" key={turno.id}>
+                <span>{turno.hora} · {turno.nombre} {turno.apellido}</span>
+                {enlace ? <a className="btn ghost" href={enlace} target="_blank" rel="noopener noreferrer">Recordar por WhatsApp</a>
+                  : <span>Revisá el teléfono</span>}
+              </div>;
+            })}
+            <div className="modal-actions">
+              <button type="button" className="btn ghost" onClick={() => setModal(null)}>Cerrar</button>
+              <button type="button" className="btn dark" onClick={() => { irA(modal.fecha); setModal(null); }}>Ver agenda de mañana</button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

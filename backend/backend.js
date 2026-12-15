@@ -4,7 +4,9 @@ const {readFile} = require('node:fs/promises');
 const path = require('node:path');
 const {configurarWhatsApp,iniciarProcesador} = require('./avisos');
 
-function crearApp(pool,{demo=false,destinatarioPrueba,procesarAlEntregar,protegerGestion=false,origenPublico,whatsappActivo=false}={}) {
+const {configurarGoogle,iniciarGoogle} = require('./google-calendar');
+
+function crearApp(pool,{demo=false,destinatarioPrueba,procesarAlEntregar,protegerGestion=false,origenPublico,whatsappActivo=false,googleActivo=false}={}) {
   const app = express();
   app.disable('x-powered-by');
   app.use((_req,res,next)=>{
@@ -32,7 +34,7 @@ function crearApp(pool,{demo=false,destinatarioPrueba,procesarAlEntregar,protege
     app.use(['/api/turnos','/api/fichas','/api/whatsapp-prueba'],exigirSesion);
   }
   app.get('/api/modo',(_req,res)=>res.json({demo,whatsappActivo,destinatarioPrueba:demo ? destinatarioPrueba : undefined}));
-  app.use('/api/turnos',require('./turnos')(pool,procesarAlEntregar));
+  app.use('/api/turnos',require('./turnos')(pool,procesarAlEntregar,googleActivo));
   app.use('/api/fichas',require('./fichas')(pool));
   app.get('/api/health',async (_req,res) => {
     await pool.query('SELECT 1');
@@ -54,10 +56,14 @@ async function iniciar() {
   const pool = new Pool({connectionString:process.env.DATABASE_URL,max:5,connectionTimeoutMillis:5000});
   pool.on('error',()=>console.error('Se interrumpió una conexión inactiva a PostgreSQL.'));
   await pool.query(await readFile(path.join(__dirname,'..','base-de-datos','schema.sql'),'utf8'));
+  let google;
+  try { google = configurarGoogle(process.env); }
+  catch { console.error('Revisá el JSON de la cuenta de servicio de Google Calendar.'); }
+  if (google) iniciarGoogle(pool,google);
   const puerto = Number(process.env.PORT || 3000);
   const procesarAlEntregar=enviar ? iniciarProcesador(pool,enviar,()=>true,60000) : undefined;
   const host=process.env.HOST || '127.0.0.1';
-  crearApp(pool,{procesarAlEntregar,protegerGestion:true,origenPublico,whatsappActivo:Boolean(enviar)}).listen(puerto,host,() => console.log('API del taller escuchando en puerto '+puerto));
+  crearApp(pool,{procesarAlEntregar,protegerGestion:true,origenPublico,whatsappActivo:Boolean(enviar),googleActivo:Boolean(google)}).listen(puerto,host,() => console.log('API del taller escuchando en puerto '+puerto));
   if(!enviar)console.log('WhatsApp en pausa. Los avisos de entrega quedan en cola.');
 }
 if (require.main===module) iniciar().catch(err => {console.error(err.message); process.exit(1);});

@@ -12,6 +12,7 @@ export default function FormTurno({ turno, fechaInicial, onClose, onSave }) {
     nombre: turno?.nombre ?? "", apellido: turno?.apellido ?? "", telefono: turno?.telefono ?? "",
     auto: turno?.auto ?? "", fecha: turno?.fecha ?? fechaInicial, hora: turno?.hora ?? "",
   });
+  const [duracion, setDuracion] = useState(turno?.duracion_minutos ?? 60);
   const [tipo, setTipo] = useState(esServiceInicial ? "Service" : "Otros");
   const [detalle, setDetalle] = useState(esServiceInicial ? "" : turno.servicio);
   const [ocupadas, setOcupadas] = useState([]);
@@ -39,7 +40,7 @@ export default function FormTurno({ turno, fechaInicial, onClose, onSave }) {
     if (tipo === "Otros" && !detalle.trim()) return setError("Escribe qué trabajo se hace.");
     setEnviando(true);
     try {
-      await onSave({ ...f, servicio: tipo === "Service" ? "Service" : detalle.trim() }, turno?.id);
+      await onSave({ ...f, duracion_minutos: Number(duracion), servicio: tipo === "Service" ? "Service" : detalle.trim() }, turno?.id);
     } catch (err) {
       setError(err.message);
       setEnviando(false);
@@ -69,6 +70,10 @@ export default function FormTurno({ turno, fechaInicial, onClose, onSave }) {
             </select>
           </label>
         </div>
+
+        <label>Duración estimada (minutos)
+          <input type="number" min="5" max="1440" required value={duracion} onChange={(e) => setDuracion(e.target.value)} />
+        </label>
 
         <div className="campo">
           <span>Trabajo solicitado</span>
