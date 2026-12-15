@@ -9,7 +9,7 @@ const TIPOS_TRABAJO = ["Service", "Otros"];
 export default function FormTurno({ turno, fechaInicial, onClose, onSave }) {
   const esServiceInicial = !turno || turno.servicio === "Service";
   const [f, setF] = useState({
-    nombre: turno?.nombre ?? "", apellido: turno?.apellido ?? "", telefono: turno?.telefono ?? "",
+    nombre: turno?.nombre ?? "", apellido: turno?.apellido ?? "", telefono: turno?.telefono ?? "+54 9 ",
     auto: turno?.auto ?? "", fecha: turno?.fecha ?? fechaInicial, hora: turno?.hora ?? "",
   });
   const [duracion, setDuracion] = useState(turno?.duracion_minutos ?? 60);
