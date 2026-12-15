@@ -1,5 +1,5 @@
 const express = require('express');
-module.exports = function rutas(pool,procesarAlEntregar,googleActivo=false) {
+module.exports = function rutas(pool,procesarAlEntregar) {
 const router = express.Router();
 
  
@@ -38,12 +38,11 @@ router.get('/dia/:fecha', async (req, res) => {
       `SELECT id, nombre, apellido, telefono, auto,
               TO_CHAR(fecha,'YYYY-MM-DD') AS fecha,
               TO_CHAR(hora,'HH24:MI') AS hora,
-              servicio, estado, recordatorio_enviado, duracion_minutos,
-              CASE WHEN $2::boolean THEN COALESCE(google_sincronizado,false) END AS google_sincronizado
+              servicio, estado, recordatorio_enviado, duracion_minutos
          FROM turnos
         WHERE fecha = $1 AND estado = 'PENDIENTE'
         ORDER BY hora, id`,
-      [req.params.fecha, googleActivo]
+      [req.params.fecha]
     );
     res.json(rows);
   } catch (e) {
@@ -62,10 +61,10 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: 'Faltan datos obligatorios' });
     }
     const { rows } = await pool.query(
-      `INSERT INTO turnos (nombre, apellido, telefono, auto, fecha, hora, servicio, duracion_minutos, google_sincronizado)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+      `INSERT INTO turnos (nombre, apellido, telefono, auto, fecha, hora, servicio, duracion_minutos)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
        RETURNING id`,
-      [nombre.trim(), apellido.trim(), telefono.trim(), auto.trim(), fecha, hora, servicio.trim(), req.body.duracion_minutos ?? 60, googleActivo ? false : null]
+      [nombre.trim(), apellido.trim(), telefono.trim(), auto.trim(), fecha, hora, servicio.trim(), req.body.duracion_minutos ?? 60]
     );
     res.status(201).json({ id: rows[0].id });
   } catch (e) {
@@ -105,10 +104,9 @@ router.put('/:id', async (req, res) => {
       `UPDATE turnos
           SET nombre=$1, apellido=$2, telefono=$3, auto=$4, fecha=$5, hora=$6, servicio=$7,
               duracion_minutos=COALESCE($9,duracion_minutos),
-              google_sincronizado=CASE WHEN $10::boolean OR google_sincronizado IS NOT NULL THEN false END,
               recordatorio_enviado = recordatorio_enviado AND fecha = $5 AND hora = $6 AND telefono = $3::varchar AND nombre = $1::varchar
         WHERE id=$8 AND estado='PENDIENTE'`,
-      [nombre, apellido, telefono, auto, fecha, hora, servicio, req.params.id, req.body.duracion_minutos ?? null, googleActivo]
+      [nombre, apellido, telefono, auto, fecha, hora, servicio, req.params.id, req.body.duracion_minutos ?? null]
     );
     if (!rowCount) return res.status(404).json({ error: 'Turno no encontrado' });
     res.json({ ok: true });
@@ -122,8 +120,8 @@ router.put('/:id', async (req, res) => {
 router.delete('/:id', async (req, res) => {
   try {
     const { rowCount } = await pool.query(
-      `UPDATE turnos SET estado='CANCELADO', google_sincronizado=CASE WHEN $2::boolean OR google_sincronizado IS NOT NULL THEN false END WHERE id=$1 AND estado='PENDIENTE'`,
-      [req.params.id, googleActivo]
+      `UPDATE turnos SET estado='CANCELADO' WHERE id=$1 AND estado='PENDIENTE'`,
+      [req.params.id]
     );
     if (!rowCount) return res.status(404).json({ error: 'Turno no encontrado' });
     res.json({ ok: true });

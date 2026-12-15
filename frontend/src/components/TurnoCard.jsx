@@ -12,7 +12,6 @@ export default function TurnoCard({ turno: t, onEditar, onCancelar, onEntregar }
         <button className="del" onClick={() => onCancelar(t.id)}>Cancelar</button>
       </div>
       <h3>{t.auto}</h3>
-      {t.google_sincronizado != null && <small>{t.google_sincronizado ? "En Google Calendar" : "Pendiente de sincronizar con Google Calendar"}</small>}
       <div className="trabajo">
         <small>TRABAJO SOLICITADO</small>
         <p>{t.servicio}</p>

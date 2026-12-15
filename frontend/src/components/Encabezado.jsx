@@ -1,7 +1,7 @@
 import { DIAS_LARGO, MESES } from "./data/constantes";
 import { HOY, fromKey } from "./utils/fechas";
 
-export default function Encabezado({ usuario, onLogout, hoyActivos, onHistorial, onNuevo, onWhatsApp }) {
+export default function Encabezado({ usuario, onLogout, hoyActivos, onHistorial, onNuevo, onWhatsApp, onAgenda }) {
   const hoy = fromKey(HOY);
   return (
     <header className="gt-head">
@@ -18,6 +18,7 @@ export default function Encabezado({ usuario, onLogout, hoyActivos, onHistorial,
         </p>
       </div>
       <div className="gt-actions">
+        {onAgenda && <button className="btn ghost" onClick={onAgenda}>Google Calendar</button>}
         <button className="btn ghost" onClick={onHistorial}>Historial</button>
         <button className="btn dark" onClick={onNuevo}>+ Agregar Turno</button>
         {onWhatsApp && <button className="btn ghost" onClick={onWhatsApp}>Configurar WhatsApp</button>}
