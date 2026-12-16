@@ -45,7 +45,7 @@ function generarPDF(f) {
   function cabecera(){
     pagina++;
     doc.rect(x,33,4,40).fill(verde);
-    texto(process.env.TALLER_NOMBRE||'Taller mecánico',x+13,34,ancho-160,{size:10,bold:true,color:verde});
+    texto(process.env.TALLER_NOMBRE||'Taller mecánico - SJN Refrigeracion',x+13,34,ancho-160,{size:10,bold:true,color:verde});
     texto(titulo,x+12,48,ancho-145,{size:23,bold:true});
     texto('Nº '+numero,x+ancho-136,36,136,{size:16,bold:true,align:'right'});
     texto(fecha(f.fecha),x+ancho-136,57,136,{size:10,align:'right'});

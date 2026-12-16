@@ -1,4 +1,5 @@
 import { enlaceWhatsApp } from "./utils/whatsapp";
+import WhatsAppIcon from "./utils/WhatsAppIcon.jsx";
 
 export default function TurnoCard({ turno: t, onEditar, onCancelar, onEntregar }) {
   const fecha = t.fecha.split("-").reverse().join("/");
@@ -21,7 +22,12 @@ export default function TurnoCard({ turno: t, onEditar, onCancelar, onEntregar }
         <span className="tel mono">{t.telefono}</span>
       </div>
       <button className="btn green" onClick={() => onEntregar(t.id)}>✓ Terminar / Listo</button>
-      {recordatorio && <a className="btn ghost" href={recordatorio} target="_blank" rel="noopener noreferrer">Recordar por WhatsApp</a>}
+      {recordatorio && (
+        <a className="btn ghost" href={recordatorio} target="_blank" rel="noopener noreferrer">
+          <WhatsAppIcon />
+          Recordar por WhatsApp
+        </a>
+      )}
     </article>
   );
 }

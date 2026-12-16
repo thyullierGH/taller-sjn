@@ -115,6 +115,33 @@ router.put('/:id', async (req, res) => {
     res.status(500).json({ error: 'Error al editar el turno' });
   }
 });
+
+
+ // ---------- MARCAR RECORDATORIO ENVIADO ----------
+router.patch('/:id/recordatorio', async (req, res) => {
+  try {
+    const { rowCount } = await pool.query(
+      `UPDATE turnos
+          SET recordatorio_enviado = TRUE
+        WHERE id = $1 AND estado = 'PENDIENTE'`,
+      [req.params.id]
+    );
+
+    if (!rowCount) {
+      return res.status(404).json({
+        error: 'Turno no encontrado o ya no está pendiente'
+      });
+    }
+
+    res.json({ ok: true });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({
+      error: 'Error al marcar el recordatorio'
+    });
+  }
+});
+
  
 // ---------- CANCELAR TURNO ----------
 router.delete('/:id', async (req, res) => {

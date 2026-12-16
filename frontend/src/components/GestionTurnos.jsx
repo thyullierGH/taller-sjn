@@ -11,6 +11,7 @@ import { api, urlPdf } from "../services/api";
 import { descargarFichaPdf } from "../services/pdfFicha";
 import { HOY, addDays, fromKey, toKey } from "./utils/fechas";
 import { enlaceRecordatorio } from "./utils/whatsapp";
+import WhatsAppIcon from "./utils/WhatsAppIcon.jsx";
 
 export default function GestionTurnos({ usuario, onLogout }) {
   const [seleccionado, setSeleccionado] = useState(HOY);
@@ -23,6 +24,37 @@ export default function GestionTurnos({ usuario, onLogout }) {
   const [modo, setModo] = useState(null);
 
   const falla = (e) => setAviso({ texto: e.message, error: true });
+
+
+  const marcarRecordatorio = async (id) => {
+    try {
+      await api(`turnos/${id}/recordatorio`, "PATCH");
+
+      setModal(actual => {
+        if (actual?.tipo !== "recordatorios") return actual;
+
+        const restantes = actual.turnos.filter(
+          turno => turno.id !== id
+        );
+
+        return restantes.length
+          ? { ...actual, turnos: restantes }
+          : null;
+      });
+
+      setTurnos(actual =>
+        actual.map(turno =>
+          turno.id === id
+            ? { ...turno, recordatorio_enviado: true }
+            : turno
+        )
+      );
+
+    } catch (e) {
+      falla(e);
+    }
+  };
+
 
   const cargar = useCallback(async (dia) => {
     const version = ++revision.current;
@@ -185,7 +217,18 @@ export default function GestionTurnos({ usuario, onLogout }) {
               const enlace = enlaceRecordatorio(turno);
               return <div className="fila" key={turno.id}>
                 <span>{turno.hora} · {turno.nombre} {turno.apellido}</span>
-                {enlace ? <a className="btn ghost" href={enlace} target="_blank" rel="noopener noreferrer">Recordar por WhatsApp</a>
+                {enlace ? (
+                  <a
+                    className="btn ghost"
+                    href={enlace}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => marcarRecordatorio(turno.id)}
+                  >
+                    <WhatsAppIcon />
+                    Recordar por WhatsApp
+                  </a>
+                )
                   : <span>Revisá el teléfono</span>}
               </div>;
             })}

@@ -14,7 +14,7 @@ export default function PanelDia({ fecha, turnos, onNuevo, onMover, onEditar, on
           <h2>Turnos del día {d.getDate()} de {MESES[d.getMonth()]}</h2>
           <p className="muted">{fecha === HOY ? "Fecha de Hoy seleccionada en el calendario" : DIAS_LARGO[d.getDay()]}</p>
         </div>
-        <button className="btn dark sm" disabled={domingo} onClick={onNuevo}>+ Agregar Turno</button>
+        <button className="btn dark sm" disabled={domingo || fecha < HOY} onClick={onNuevo}>+ Agregar Turno</button>
       </div>
 
       <div className="daynav">
