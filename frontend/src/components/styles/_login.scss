@@ -3,6 +3,7 @@
 
 .login-screen {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 28px 18px;
@@ -16,14 +17,14 @@
 
 .login-card {
   width: min(440px, 100%);
-  padding: 42px 40px 28px;
+  padding: 40px;
   border: 1px solid rgba($navy, .08);
   border-radius: 20px;
   background: #fff;
   box-shadow: 0 22px 70px rgba($navy, .12);
   text-align: center;
 
-  @include mq($bp-mobile) { padding: 34px 24px 24px; }
+  @include mq($bp-mobile) { padding: 28px 22px; }
 }
 
 .login-brand-mark {
@@ -49,8 +50,7 @@
   text-transform: uppercase;
 }
 
-.login-card h1 { font-size: 29px; letter-spacing: -.04em; }
-.login-description { margin: 9px 0 28px; color: $muted; font-size: 14px; line-height: 1.55; }
+.login-card h1 { font-size: clamp(24px, 6vw, 29px); letter-spacing: -.04em; margin: 0 0 24px; }
 
 .login-form {
   display: flex;
@@ -68,7 +68,7 @@
     outline: none;
     background: #fbfcff;
     color: $navy;
-    font: 400 14px $font;
+    font: 400 16px $font;
     transition: border-color .15s, box-shadow .15s;
     &:focus { border-color: $navy; box-shadow: 0 0 0 3px rgba($navy, .09); }
     &:disabled { opacity: .65; }
@@ -77,6 +77,8 @@
 
 .login-submit {
   min-height: 48px;
+  border: 0;
+  cursor: pointer;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -95,11 +97,10 @@
 }
 
 .login-error { margin: 3px 0 0; color: #b3402f; font-size: 12px; }
-.login-demo-note { margin: 17px 0 0; color: $muted; font-size: 11px; line-height: 1.5; }
-.login-footer { margin-top: 26px; padding-top: 17px; border-top: 1px solid $line; color: #8991a7; font-size: 11px; }
 
 .login-loading {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;

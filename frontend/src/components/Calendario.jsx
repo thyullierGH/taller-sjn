@@ -53,7 +53,7 @@ function Dia({ fecha, mes, seleccionado, n, onSeleccionar }) {
   const cerrado = esDomingo(fecha);
   const esHoy = k === HOY;
   const libres = CUPOS_POR_DIA - n;
-  const cls = ["day", fuera && "out", cerrado && "closed", esHoy && "today", k === seleccionado && "sel"].filter(Boolean).join(" ");
+  const cls = ["day", fuera && "out", cerrado && "closed", esHoy && "today", k < HOY && "pasado", k === seleccionado && "sel"].filter(Boolean).join(" ");
 
   return (
     <button className={cls} aria-pressed={k === seleccionado} onClick={() => onSeleccionar(k)}>

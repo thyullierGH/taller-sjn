@@ -3,12 +3,12 @@
 .gt .side {
   h2 { font-size: 19px; letter-spacing: -0.02em; }
 
-  .side-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .side-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
 
   .daynav {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
     background: $bg; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px;
-    button { font-weight: 500; &:hover { text-decoration: underline; } }
+    button { font-weight: 500; min-height: 44px; border-radius: 6px; &:hover { background: $chip-bg; } }
     .mono { font-weight: 700; }
   }
 
@@ -21,9 +21,9 @@
 
   .turno {
     background: $bg; border: 1px solid $line; border-radius: 12px; padding: 14px;
-    display: flex; flex-direction: column; gap: 10px;
+    display: flex; flex-direction: column; gap: 10px; overflow-wrap: anywhere;
 
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
     .hora { font-size: 16px; }
     h3 { font-size: 17px; font-weight: 600; }
 
@@ -31,8 +31,8 @@
       background: $chip-bg; border-radius: 99px; font-size: 11px; padding: 3px 10px; margin: 0 auto 0 6px;
       &.ok { background: #cdeedd; color: #0b6b46; }
     }
-    .del { color: $red; font-size: 13px; &:hover { text-decoration: underline; } }
-    .edit { font-size: 13px; &:hover { text-decoration: underline; } }
+    .del { color: $red; font-size: 13px; min-height: 36px; border-radius: 6px; &:hover { background: $chip-bg; } }
+    .edit { font-size: 13px; min-height: 36px; border-radius: 6px; &:hover { background: $chip-bg; } }
     .patente { background: $chip-bg; border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
 
     .trabajo {

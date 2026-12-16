@@ -3,7 +3,7 @@
 @mixin lista-items {
   list-style: none; margin: 0; padding: 0;
   li {
-    display: flex; justify-content: space-between; gap: 12px; padding: 8px 0;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 8px 0;
     border-bottom: 1px solid $line; font-size: 14px;
   }
 }
@@ -17,7 +17,7 @@
     background: $bg; border-radius: 10px; padding: 12px 14px; font-size: 13px;
     display: flex; flex-direction: column; gap: 4px;
     .ficha-resumen-top {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 2px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 2px;
       strong { font-size: 16px; }
     }
   }
@@ -50,7 +50,7 @@
       border: 1px solid $line; border-radius: 10px; padding: 12px; margin: 0; min-width: 0; background: $bg-soft;
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
       .desc, .quitar { grid-column: 1 / -1; }
-      .quitar { justify-self: end; color: $red; font-size: 13px; &:hover { text-decoration: underline; } }
+      .quitar { justify-self: end; color: $red; font-size: 13px; &:hover { background: #fdecea; } }
       @include mq($bp-mobile) { grid-template-columns: 1fr; }
     }
 
@@ -69,13 +69,12 @@
       b[data-estado="REVISADO"] { color: #8a6410; }
       b[data-estado="NO_REALIZADO"] { color: #b3402f; }
     }
-    .modal-actions a.btn { text-decoration: none; }
   }
 
   .hist {
     max-height: 50vh; overflow: auto;
     .hist-fila {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; width: 100%;
       padding: 10px 6px; border-bottom: 1px solid $line; text-align: left; border-radius: 0;
       span:first-child { display: flex; flex-direction: column; }
       small { color: $muted; font-size: 12px; }

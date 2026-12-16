@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { api } from "../services/api";
+import { api, USAR_MOCK } from "../services/api";
 
 export default function SuscribirAgenda({ onClose }) {
   const [enlace, setEnlace] = useState("");
@@ -40,7 +40,7 @@ export default function SuscribirAgenda({ onClose }) {
         {estado && <p role="status">{estado}</p>}
         {enlace && <label>Enlace del calendario<input value={enlace} readOnly onFocus={(e) => e.target.select()} /></label>}
         <div className="modal-actions">
-          <button type="button" className="btn dark" disabled={cargando} onClick={copiar}>Copiar enlace del calendario</button>
+          <button type="button" className="btn dark" disabled={cargando || USAR_MOCK} onClick={copiar}>Copiar enlace del calendario</button>
         </div>
       </section>
     </div>

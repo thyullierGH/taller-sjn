@@ -3,7 +3,7 @@ import FichaEntrega from "./FichaEntrega";
 // Se abre al tocar "Terminar / Listo". No se cierra al hacer clic afuera
 // para no perder lo cargado: solo con la × o con Cancelar.
 // datos = respuesta de GET turnos/:id/entrega → { turno, conceptos, opciones }
-export default function ModalEntrega({ datos, destino, demo, onClose, onGuardar }) {
+export default function ModalEntrega({ datos, destino, onClose, onGuardar }) {
   const { turno: t, conceptos, opciones } = datos;
   return (
     <div className="overlay">
@@ -17,7 +17,7 @@ export default function ModalEntrega({ datos, destino, demo, onClose, onGuardar 
           <div className="ficha-resumen-top"><strong>{t.auto}</strong></div>
           <span>Cliente: {t.nombre} {t.apellido} — {t.telefono}</span>
           <span>Motivo: {t.servicio}</span>
-          <span>{demo ? "WhatsApp de prueba" : "Destinatario de WhatsApp"}: {destino || "Sin configurar"}</span>
+          <span>Destinatario de WhatsApp: {destino || "Sin configurar"}</span>
         </div>
 
         <FichaEntrega

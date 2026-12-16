@@ -5,10 +5,9 @@ import PanelDia from "./PanelDia";
 import FormTurno from "./FormTurno";
 import Historial from "./Historial";
 import ModalEntrega from "./ModalEntrega";
-import ConfigurarWhatsApp from "./ConfigurarWhatsApp";
 import SuscribirAgenda from "./SuscribirAgenda";
 import EnviarFicha from "./EnviarFicha";
-import { api, urlPdf, USAR_MOCK } from "../services/api";
+import { api, urlPdf } from "../services/api";
 import { descargarFichaPdf } from "../services/pdfFicha";
 import { HOY, addDays, fromKey, toKey } from "./utils/fechas";
 import { enlaceRecordatorio } from "./utils/whatsapp";
@@ -78,10 +77,6 @@ export default function GestionTurnos({ usuario, onLogout }) {
       const config = await api("modo");
       if (!vigente) return;
       setModo(config);
-      if (config.demo && new URLSearchParams(location.search).has("whatsapp")) {
-        setModal({ tipo: "whatsapp" });
-        return;
-      }
       const fecha = toKey(addDays(fromKey(HOY), 1));
       const lista = await api(`turnos/dia/${fecha}`);
       const pendientes = lista.filter(turno => !turno.recordatorio_enviado);
@@ -112,7 +107,7 @@ export default function GestionTurnos({ usuario, onLogout }) {
       const datos = await api(`turnos/${id}/entrega`);
       const whatsapp = modo?.demo ? await api("whatsapp-prueba").catch(() => null) : null;
       const destino = modo?.demo ? whatsapp?.destino || modo.destinatarioPrueba : datos.turno.telefono;
-      setModal({ tipo: "entrega", datos, destino, demo: modo?.demo,
+      setModal({ tipo: "entrega", datos, destino,
         automatico: modo?.demo ? whatsapp?.activo : modo?.whatsappActivo });
     } catch (e) { falla(e); }
   };
@@ -142,7 +137,7 @@ export default function GestionTurnos({ usuario, onLogout }) {
 
   return (
     <div className="gt">
-        <Encabezado onAgenda={USAR_MOCK ? undefined : () => setModal({ tipo: "agenda" })} usuario={usuario} onLogout={onLogout} onWhatsApp={modo?.demo ? () => setModal({ tipo: "whatsapp" }) : undefined} hoyActivos={activosHoy} onHistorial={() => setModal({ tipo: "historial" })} onNuevo={() => setModal({ tipo: "nuevo" })} />
+        <Encabezado onAgenda={() => setModal({ tipo: "agenda" })} usuario={usuario} onLogout={onLogout} hoyActivos={activosHoy} onHistorial={() => setModal({ tipo: "historial" })} onNuevo={() => setModal({ tipo: "nuevo" })} />
 
       {aviso && (
         <div className={`aviso ${aviso.error ? "error" : ""}`} role="status">
@@ -173,12 +168,11 @@ export default function GestionTurnos({ usuario, onLogout }) {
         <FormTurno turno={modal.turno} fechaInicial={seleccionado} onClose={() => setModal(null)} onSave={guardarTurno} />
       )}
       {modal?.tipo === "entrega" && (
-        <ModalEntrega datos={modal.datos} destino={modal.destino} demo={modal.demo} onClose={() => setModal(null)} onGuardar={(ficha) => entregar(modal.datos.turno, ficha, modal.automatico)} />
+        <ModalEntrega datos={modal.datos} destino={modal.destino} onClose={() => setModal(null)} onGuardar={(ficha) => entregar(modal.datos.turno, ficha, modal.automatico)} />
       )}
       {modal?.tipo === "agenda" && <SuscribirAgenda onClose={() => setModal(null)} />}
       {modal?.tipo === "enviar-ficha" && <EnviarFicha turno={modal.turno} onClose={() => setModal(null)} />}
-      {modal?.tipo === "historial" && <Historial demo={modo?.demo} onClose={() => setModal(null)} />}
-      {modal?.tipo === "whatsapp" && <ConfigurarWhatsApp onClose={() => setModal(null)} />}
+      {modal?.tipo === "historial" && <Historial onClose={() => setModal(null)} />}
       {modal?.tipo === "recordatorios" && (
         <div className="overlay">
           <section className="modal wide" role="dialog" aria-modal="true" aria-labelledby="titulo-recordatorios">

@@ -41,16 +41,20 @@
     &:hover { border-color: #c9d0ee; }
     &.out { opacity: 0.5; }
     &.closed { background: $bg-soft; }
-    &.sel { border-color: $navy; }
+    &.pasado:not(.sel):not(:hover):not(:focus-visible) {
+      background: #f7f7fa;
+      .day-n, .chips { opacity: .65; }
+    }
+    &.sel { border-color: $navy; background: #e8eef9; }
     &.today .n-hoy {
       background: $navy; color: #fff; border-radius: 50%; width: 22px; height: 22px;
       display: inline-grid; place-items: center;
     }
 
     @include mq($bp-cal) {
-      min-height: 88px; padding: 5px 4px;
+      min-height: clamp(56px, 14vw, 82px); padding: 4px 2px;
       .day-n { font-size: 13px; em { display: none; } }
-      .chip { text-align: center; padding: 4px 2px; font-size: 11px; }
+      .chip { text-align: center; padding: 4px 2px; font-size: 10px; }
       .chip-modelo, .foot { display: none; }
       .more { font-size: 10.5px; text-align: center; }
     }

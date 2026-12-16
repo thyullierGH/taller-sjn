@@ -31,7 +31,6 @@ export default function Login({ onLogin }) {
         </div>
         <p className="login-eyebrow">SJN Refrigeración</p>
         <h1>Bienvenido</h1>
-        <p className="login-description">Iniciá sesión para ingresar al sistema de gestión del taller.</p>
 
         <form className="login-form" onSubmit={enviar}>
           <label htmlFor="login-usuario">Nombre de usuario</label>
@@ -66,10 +65,6 @@ export default function Login({ onLogin }) {
           </button>
         </form>
 
-        {import.meta.env.VITE_API_MOCK !== "false" && (
-          <p className="login-demo-note">Modo demostración: podés ingresar con cualquier nombre de usuario y contraseña.</p>
-        )}
-        <div className="login-footer">Sistema de gestión · SJN Refrigeración</div>
       </section>
     </main>
   );

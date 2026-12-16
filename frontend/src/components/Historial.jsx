@@ -4,7 +4,7 @@ import { descargarFichaPdf } from "../services/pdfFicha";
 import { estadoLegible, fechaCorta, pesos } from "./utils/formato";
 import { enlaceWhatsApp } from "./utils/whatsapp";
 
-export default function Historial({ onClose, demo }) {
+export default function Historial({ onClose }) {
   const [lista, setLista] = useState(null);
   const [busqueda, setBusqueda] = useState("");
   const [ficha, setFicha] = useState(null);
@@ -47,12 +47,7 @@ export default function Historial({ onClose, demo }) {
         {error && <p className="err">{error}</p>}
 
         {ficha ? (
-          <DetalleFicha ficha={ficha} demo={demo} eliminando={eliminando} onEliminar={() => eliminar(ficha)} onVolver={() => setFicha(null)} onEnviar={async () => {
-            try {
-              await api(`whatsapp-prueba/ficha/${ficha.turno_id}`, "POST", {});
-              await abrir(ficha.turno_id);
-            } catch (e) { setError(e.message); }
-          }} />
+          <DetalleFicha ficha={ficha} eliminando={eliminando} onEliminar={() => eliminar(ficha)} onVolver={() => setFicha(null)} />
         ) : (
           <>
             <label>Buscar por cliente o auto
@@ -80,7 +75,7 @@ export default function Historial({ onClose, demo }) {
   );
 }
 
-function DetalleFicha({ ficha: f, onVolver, demo, onEnviar, onEliminar, eliminando }) {
+function DetalleFicha({ ficha: f, onVolver, onEliminar, eliminando }) {
   const pdf = urlPdf(f.turno_id);
   const avisoRetiro = enlaceWhatsApp(f.telefono, `Hola ${f.nombre}, tu vehículo ${f.auto} está listo para retirar en SJN Refrigeración. Te adjunto la ficha del trabajo.`);
   const proximo = [f.proximo_service_fecha && fechaCorta(f.proximo_service_fecha), f.proximo_service_km != null && `${f.proximo_service_km} km`]
@@ -126,9 +121,6 @@ function DetalleFicha({ ficha: f, onVolver, demo, onEnviar, onEliminar, eliminan
         <button type="button" className="btn ghost" onClick={onEliminar} disabled={eliminando}>
           {eliminando ? "Eliminando…" : "Eliminar del historial"}
         </button>
-        {demo && f.estado_whatsapp === "Sin confirmación registrada" && (
-          <button type="button" className="btn ghost" onClick={onEnviar}>Enviar PDF al número de prueba</button>
-        )}
         {pdf ? <a className="btn ghost" href={pdf}>Descargar PDF</a> : <button type="button" className="btn ghost" onClick={() => descargarFichaPdf(f)}>Descargar PDF</button>}
         {avisoRetiro && <a className="btn ghost" href={avisoRetiro} target="_blank" rel="noopener noreferrer">Abrir WhatsApp del cliente</a>}
         <button type="button" className="btn ghost" onClick={onVolver}>Volver al historial</button>
