@@ -58,10 +58,14 @@ export function descargarFichaPdf(f) {
 
   if (f.tipo === 'SERVICE' && Array.isArray(f.detalle) && f.detalle.length) {
     section('Controles del service');
-    for (const d of f.detalle) {
-      ensure(); text(d.concepto || 'Control', M, 8.5); text(({ REALIZADO: 'Realizado', REVISADO: 'Revisado', NO_REALIZADO: 'No realizado' })[d.estado] || d.estado || '—', W - 150, 8.5, 'F2');
+    const esCubiertas = (d) => /cubiertas/i.test(d.concepto || '') || ['CAMBIO_2', 'CAMBIO_4', 'NO_REVISADO'].includes(d.estado);
+    const fila = (d, etiquetas) => {
+      ensure(); text(d.concepto || 'Control', M, 8.5); text(etiquetas[d.estado] || d.estado || '—', W - 190, 8.5, 'F2');
       y -= 7; line(M, y, W - M, y, '0.91 0.92 0.93', 0.4); y -= 13;
-    }
+    };
+    for (const d of f.detalle.filter((x) => !esCubiertas(x))) fila(d, { REALIZADO: 'Realizado', REVISADO: 'Revisado', NO_REALIZADO: 'No realizado' });
+    // Las cubiertas van debajo de la misma lista, con sus propias respuestas.
+    for (const d of f.detalle.filter(esCubiertas)) fila(d, { CAMBIO_2: 'Cambio de 2 cubiertas', CAMBIO_4: 'Cambio de 4 cubiertas', NO_REVISADO: 'No revisado' });
     y -= 2; text('PRÓXIMO SERVICE', M, 7.5, 'F2', '0.43 0.47 0.51');
     y -= 13; text([f.proximo_service_fecha && date(f.proximo_service_fecha), f.proximo_service_km != null && `${Number(f.proximo_service_km).toLocaleString('es-AR')} km`].filter(Boolean).join(' · ') || 'Sin indicar', M, 9);
   }

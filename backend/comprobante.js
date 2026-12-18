@@ -22,12 +22,12 @@ async function obtenerFicha(db,id) {
   return rows[0];
 }
 
-function generarPDF(f) {
+function generar(f,pad) {
   const doc = new PDFDocument({size:'A4', margins:{top:96,bottom:52,left:38,right:38},
     info:{Title:'Orden de '+(f.tipo==='SERVICE'?'service':'reparación')+' Nº '+f.id}});
   const partes = [];
   const pdf = new Promise((resolve,reject)=>{
-    doc.on('data',p=>partes.push(p)); doc.on('end',()=>resolve(Buffer.concat(partes))); doc.on('error',reject);
+    doc.on('data',p=>partes.push(p)); doc.on('end',()=>resolve({buffer:Buffer.concat(partes),paginas:pagina})); doc.on('error',reject);
   });
   const x=38, ancho=doc.page.width-2*x, pie=doc.page.height-52;
   const tinta='#17343E', verde='#12695F', linea='#B8C8C9', suave='#EDF3F2', blanco='#FFFFFF';
@@ -63,31 +63,32 @@ function generarPDF(f) {
     doc.rect(x,y,ancho,21).fill(tinta);
     texto(s.toUpperCase(),x+9,y+6,ancho-18,{size:9,bold:true,color:blanco}); y+=21;
   }
-  function altoFila(valores,anchos,size=9,bold=false){
+  function altoFila(valores,anchos,size=9,bold=false,pad=9){
     estilo(size,bold);
-    return Math.max(...valores.map((v,i)=>doc.heightOfString(String(v),{width:anchos[i]-14,lineGap:1})))+9;
+    return Math.max(...valores.map((v,i)=>doc.heightOfString(String(v),{width:anchos[i]-14,lineGap:1})))+pad;
   }
-  function fila(valores,anchos,{fondo=blanco,bold=false,size=9,alineacion=[]}={}){
-    const h=altoFila(valores,anchos,size,bold);
+  function fila(valores,anchos,{fondo=blanco,bold=false,size=9,alineacion=[],pad=9}={}){
+    const h=altoFila(valores,anchos,size,bold,pad);
     reservar(h);
     let xx=x;
     valores.forEach((v,i)=>{
       doc.rect(xx,y,anchos[i],h).lineWidth(.5).fillAndStroke(fondo,linea);
-      texto(v,xx+7,y+4.5,anchos[i]-14,{size,bold,align:alineacion[i]});xx+=anchos[i];
+      texto(v,xx+7,y+pad/2,anchos[i]-14,{size,bold,align:alineacion[i]});xx+=anchos[i];
     });
     y+=h;
   }
-  function tabla(t,encabezados,anchos,filas,alineacion=[]){
+  // pad: alto extra por fila. Las tablas de controles usan filas más bajas para que la ficha entre en una hoja.
+  function tabla(t,encabezados,anchos,filas,alineacion=[],pad=9){
     function iniciarTabla(filaInicial){
-      seccion(t,altoFila(encabezados,anchos,8,true)+altoFila(filaInicial,anchos));
-      fila(encabezados,anchos,{fondo:suave,bold:true,size:8,alineacion});
+      seccion(t,altoFila(encabezados,anchos,8,true,pad)+altoFila(filaInicial,anchos,9,false,pad));
+      fila(encabezados,anchos,{fondo:suave,bold:true,size:8,alineacion,pad});
     }
     iniciarTabla(filas[0]);
     filas.forEach((r,i)=>{
-      if(y+altoFila(r,anchos)>pie){doc.addPage();iniciarTabla(r);}
-      fila(r,anchos,{fondo:i%2?'#F8FAFA':blanco,alineacion});
+      if(y+altoFila(r,anchos,9,false,pad)>pie){doc.addPage();iniciarTabla(r);}
+      fila(r,anchos,{fondo:i%2?'#F8FAFA':blanco,alineacion,pad});
     });
-    y+=12;
+    y+=pad<9?8:12;
   }
   function bloque(t,s){
     seccion(t);
@@ -103,9 +104,16 @@ function generarPDF(f) {
   bloque('Motivo del turno',f.servicio);
 
   if(f.tipo==='SERVICE' && f.detalle.length){
-    const filas=f.detalle.map(d=>[d.concepto,...['REALIZADO','REVISADO','NO_REALIZADO'].map(e=>e===d.estado?'X':'')]);
-    tabla('Controles del service',['Concepto','Realizado','Revisado','No realizado'],
-      [ancho-225,71,71,83],filas,['left','center','center','center']);
+    const esCubiertas=d=>/cubiertas/i.test(d.concepto)||['CAMBIO_2','CAMBIO_4','NO_REVISADO'].includes(d.estado);
+    const comunes=f.detalle.filter(d=>!esCubiertas(d)), cubiertas=f.detalle.filter(esCubiertas);
+    const anchos=[ancho-225,71,71,83], alin=['left','center','center','center'];
+    if(comunes.length) tabla('Controles del service',['Concepto','Realizado','Revisado','No realizado'],
+      anchos,comunes.map(d=>[d.concepto,...['REALIZADO','REVISADO','NO_REALIZADO'].map(e=>e===d.estado?'X':'')]),alin,pad);
+    // Las cubiertas van en su propia sección, con sus propias respuestas.
+    if(cubiertas.length){
+      tabla('Cambio de cubiertas',['Concepto','Se cambió 2 cubiertas','Se cambió 4 cubiertas','No revisado'],
+        [ancho-285,95,95,95],cubiertas.map(d=>[d.concepto,...['CAMBIO_2','CAMBIO_4','NO_REVISADO'].map(e=>e===d.estado?'X':'')]),alin,pad);
+    }
   }
   if(f.items.length){
     const filas=f.items.map(i=>[i.clase==='TRABAJO'?'Trabajo':'Repuesto',i.descripcion,
@@ -122,5 +130,11 @@ function generarPDF(f) {
       f.proximo_service_km!=null?'Kilometraje · '+f.proximo_service_km.toLocaleString('es-AR')+' km':'Kilometraje sin indicar'],datos);
   }
   doc.end();return pdf;
+}
+// Prueba filas de más a menos altas y se queda con las más altas que dejan la ficha en una sola hoja.
+async function generarPDF(f){
+  let r;
+  for(const pad of [10,9,8,7,6,5,4]){ r=await generar(f,pad); if(r.paginas<=1) break; }
+  return r.buffer;
 }
 module.exports={obtenerFicha,generarPDF,itemsValidos};

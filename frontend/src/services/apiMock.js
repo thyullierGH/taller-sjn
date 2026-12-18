@@ -7,6 +7,12 @@ const CONCEPTOS = [
   "Líquido de frenos", "Aceite Caja", "Alineación", "Balanceo",
   "Rotación", "Distribuicion","Cambio de cubiertas","Cambio pastilla freno","Rectificar campana y cinta", "Distribución", "Cambio refrigerante",
 ].map((nombre, i) => ({ id: i + 1, nombre }));
+const OPCIONES_CUBIERTAS = [
+  { valor: "CAMBIO_2", texto: "Se cambió 2 cubiertas" },
+  { valor: "CAMBIO_4", texto: "Se cambió 4 cubiertas" },
+  { valor: "NO_REVISADO", texto: "No revisado" },
+];
+const CONCEPTOS_FORM = CONCEPTOS.map((c) => (/cubiertas/i.test(c.nombre) ? { ...c, opciones: OPCIONES_CUBIERTAS, estado_inicial: "NO_REVISADO" } : c));
 const OPCIONES = [
   { valor: "REALIZADO", texto: "Realizado" },
   { valor: "NO_REALIZADO", texto: "No realizado" },
@@ -48,7 +54,7 @@ const armarFicha = (t, b) => ({
         t.ficha = armarFicha(t, {
           tipo: "SERVICE", fecha: t.fecha, km: 40000 + s * 1000, observaciones: "",
           items: [{ clase: "TRABAJO", descripcion: "Precio del service", cantidad: 1, centavos: 12000000 }],
-          detalle: CONCEPTOS.map((c) => ({ concepto_id: c.id, estado: "REALIZADO" })),
+          detalle: CONCEPTOS.map((c) => ({ concepto_id: c.id, estado: /cubiertas/i.test(c.nombre) ? "CAMBIO_4" : "REALIZADO" })),
           proximo_service_fecha: null, proximo_service_km: null,
         });
       }
@@ -94,7 +100,7 @@ export async function apiMock(ruta, method = "GET", body) {
       return datos(t);
     }
     const t = buscar(b);
-    if (c === "entrega") return { turno: datos(t), conceptos: CONCEPTOS, opciones: OPCIONES };
+    if (c === "entrega") return { turno: datos(t), conceptos: CONCEPTOS_FORM, opciones: OPCIONES };
     if (c === "entregar" && method === "POST") { t.ficha = armarFicha(t, body); return { ok: true }; }
     if (method === "PUT") { validar(body); Object.assign(t, datos({ id: t.id, ...body })); return datos(t); }
     if (method === "DELETE") { turnos.splice(turnos.indexOf(t), 1); return { ok: true }; }

@@ -1,4 +1,4 @@
-const estados = new Set(['REALIZADO','REVISADO','NO_REALIZADO']);
+const estados = new Set(['REALIZADO','REVISADO','NO_REALIZADO','CAMBIO_2','CAMBIO_4','NO_REVISADO']);
 function fechaValida(valor) {
   if (typeof valor !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(valor) || valor.startsWith('0000')) return false;
   const fecha = new Date(valor + 'T00:00:00Z');

@@ -23,6 +23,9 @@ export default function FichaEntrega({ conceptos, opciones, tipoInicial = "SERVI
   const [enviando, setEnviando] = useState(false);
 
   const esService = tipo === "SERVICE";
+  // Cada concepto puede traer sus propias opciones (ej.: cubiertas) y su estado inicial.
+  const opcionesDe = (c) => c.opciones ?? opciones;
+  const estadoDe = (c) => estados[c.id] ?? c.estado_inicial ?? "NO_REALIZADO";
 
   // Conceptos de cobro: el precio del service (si hay) + trabajos y repuestos
   const itemsCobro = [
@@ -47,7 +50,7 @@ export default function FichaEntrega({ conceptos, opciones, tipoInicial = "SERVI
     try {
       await alGuardar({
         tipo, fecha, km: km === "" ? null : Number(km), items: itemsCobro,
-        detalle: esService ? conceptos.map(({ id }) => ({ concepto_id: id, estado: estados[id] ?? "NO_REALIZADO" })) : [],
+        detalle: esService ? conceptos.map((c) => ({ concepto_id: c.id, estado: estadoDe(c) })) : [],
         proximo_service_fecha: (esService && proxFecha) || null,
         proximo_service_km: esService && proxKm !== "" ? Number(proxKm) : null,
         observaciones,
@@ -77,8 +80,9 @@ export default function FichaEntrega({ conceptos, opciones, tipoInicial = "SERVI
         <>
           <fieldset className="ficha-controles">
             <legend>Controles del service</legend>
-            {conceptos.map(({ id, nombre }) => {
-              const estado = estados[id] ?? "NO_REALIZADO";
+            {conceptos.map((c) => {
+              const { id, nombre } = c;
+              const estado = estadoDe(c);
               return (
                 <div key={id} className="control">
                   <label htmlFor={`control-${id}`}>{nombre}</label>
@@ -86,7 +90,7 @@ export default function FichaEntrega({ conceptos, opciones, tipoInicial = "SERVI
                     id={`control-${id}`} value={estado} data-estado={estado}
                     onChange={(e) => { const nuevo = e.target.value; setEstados((a) => ({ ...a, [id]: nuevo })); }}
                   >
-                    {opciones.map(({ valor, texto }) => <option key={valor} value={valor}>{texto}</option>)}
+                    {opcionesDe(c).map(({ valor, texto }) => <option key={valor} value={valor}>{texto}</option>)}
                   </select>
                 </div>
               );

@@ -172,10 +172,17 @@ router.get('/:id/entrega', async (req, res) => {
     if (!t.rows.length) return res.status(404).json({ error: 'Turno no encontrado' });
  
     const c = await pool.query(`SELECT id, nombre FROM ficha_conceptos ORDER BY orden`);
+    // Las cubiertas no se "realizan": se cambian 2, se cambian 4 o no se revisaron.
+    const opcionesCubiertas = [
+      { valor: 'CAMBIO_2', texto: 'Se cambió 2 cubiertas' },
+      { valor: 'CAMBIO_4', texto: 'Se cambió 4 cubiertas' },
+      { valor: 'NO_REVISADO', texto: 'No revisado' },
+    ];
+    const conceptos = c.rows.map(r => /cubiertas/i.test(r.nombre) ? { ...r, opciones: opcionesCubiertas, estado_inicial: 'NO_REVISADO' } : r);
  
     res.json({
       turno: t.rows[0],
-      conceptos: c.rows,
+      conceptos,
       opciones: [
         { valor: 'REALIZADO', texto: 'Realizado' },
         { valor: 'REVISADO', texto: 'Revisado' },

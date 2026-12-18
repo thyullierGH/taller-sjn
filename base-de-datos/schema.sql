@@ -34,6 +34,10 @@ ALTER TABLE fichas ALTER COLUMN km DROP NOT NULL;
 ALTER TABLE fichas ADD COLUMN IF NOT EXISTS items jsonb NOT NULL DEFAULT '[]';
 ALTER TABLE avisos_listos ADD COLUMN IF NOT EXISTS pdf bytea;
 ALTER TABLE fichas ADD COLUMN IF NOT EXISTS wa_mensaje_id text;
+-- Cambio de cubiertas: además de los estados de siempre, admite 2 cubiertas, 4 cubiertas y no revisado.
+ALTER TABLE ficha_detalle DROP CONSTRAINT IF EXISTS ficha_detalle_estado_check;
+ALTER TABLE ficha_detalle ADD CONSTRAINT ficha_detalle_estado_check
+  CHECK (estado IN ('REALIZADO','REVISADO','NO_REALIZADO','CAMBIO_2','CAMBIO_4','NO_REVISADO'));
 CREATE TABLE IF NOT EXISTS usuarios_gestion (
   id serial PRIMARY KEY, usuario text NOT NULL UNIQUE, clave_hash text NOT NULL
 );
