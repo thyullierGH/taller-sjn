@@ -5,7 +5,7 @@ import { HOY, addDays, esDomingo, fromKey, toKey } from "../components/utils/fec
 const CONCEPTOS = [
   "Cambio de aceite", "Filtro de aceite", "Filtro de aire", "Filtro de combustible", "Filtro Polen AC",
   "Líquido de frenos", "Aceite Caja", "Alineación", "Balanceo",
-  "Rotación", "Distribuicion",
+  "Rotación", "Distribuicion","Cambio de cubiertas","Cambio pastilla freno","Rectificar campana y cinta", "Distribución", "Cambio refrigerante",
 ].map((nombre, i) => ({ id: i + 1, nombre }));
 const OPCIONES = [
   { valor: "REALIZADO", texto: "Realizado" },

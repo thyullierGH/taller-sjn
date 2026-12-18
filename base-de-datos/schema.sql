@@ -13,7 +13,8 @@ CREATE TABLE IF NOT EXISTS ficha_conceptos (
 );
 INSERT INTO ficha_conceptos(nombre,orden) VALUES ('Cambio de Aceite',1),('Filtro de aceite',2),
  ('Filtro de aire',3),('Filtro de comb.',4),('Filtro Polen AC',5),('Aceite Caja',6),
- ('Alineación',7),('Balanceo',8),('Rotación',9) ON CONFLICT(nombre) DO NOTHING;
+ ('Alineación',7),('Balanceo',8),('Rotación',9),  ('Cambio de cubiertas', 10), ('Cambio pastilla freno', 11), 
+ ('Rectificar campana y cinta', 12),('Distribución', 13), ('Cambio refrigerante', 14) ON CONFLICT(nombre) DO NOTHING;
 CREATE TABLE IF NOT EXISTS fichas (
  id serial PRIMARY KEY, turno_id int UNIQUE NOT NULL REFERENCES turnos ON DELETE CASCADE,
  fecha date NOT NULL, km int NOT NULL, proximo_service_fecha date, proximo_service_km int,

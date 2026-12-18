@@ -22,7 +22,7 @@ before(async()=>{
  url='http://127.0.0.1:'+server.address().port;
 });
 after(async()=>{if(server) await new Promise(resolve=>server.close(resolve)); if(db) await db.close();});
-test('Alta, calendario, tarjetas por hora y formulario con nueve controles',async()=>{
+test('Alta, calendario, tarjetas por hora y formulario con catorce controles',async()=>{
  assert.equal((await api('turnos','POST',{...turno,fecha:'2027-02-30'})).status,400);
  const alta=await api('turnos','POST',turno);
  assert.equal(alta.status,201); id=alta.data.id;
@@ -31,7 +31,7 @@ test('Alta, calendario, tarjetas por hora y formulario con nueve controles',asyn
  assert.deepEqual((await api('turnos/dia/'+turno.fecha)).data.map(t=>t.id),[otro,id]);
  assert.equal((await api('turnos/'+otro,'DELETE')).status,200);
  const form=(await api('turnos/'+id+'/entrega')).data;
- assert.equal(form.turno.telefono,turno.telefono); assert.equal(form.conceptos.length,9);
+ assert.equal(form.turno.telefono,turno.telefono); assert.equal(form.conceptos.length,14);
  assert.equal(form.opciones.length,3);
  detalle=form.conceptos.map((c,i)=>({concepto_id:c.id,estado:form.opciones[i%3].valor}));
 });
@@ -82,7 +82,7 @@ test('Con 71 entregas se conservan 70 fichas y se elimina el detalle más antigu
  }
  assert.equal((await api('fichas/turno/'+id)).status,404);
  assert.equal((await api('turnos/historial/lista')).data.length,70);
- assert.deepEqual((await db.query("SELECT (SELECT count(*)::int FROM fichas) AS fichas,(SELECT count(*)::int FROM ficha_detalle) AS detalles,(SELECT count(*)::int FROM turnos WHERE estado='ENTREGADO') AS entregados")).rows[0],{fichas:70,detalles:630,entregados:70});
+ assert.deepEqual((await db.query("SELECT (SELECT count(*)::int FROM fichas) AS fichas,(SELECT count(*)::int FROM ficha_detalle) AS detalles,(SELECT count(*)::int FROM turnos WHERE estado='ENTREGADO') AS entregados")).rows[0],{fichas:70,detalles:980,entregados:70});
 });
 test('Reparación sin checklist ni odómetro, costos exactos, PDF y validación',async()=>{
  const nuevo=(await api('turnos','POST',turno)).data.id;
